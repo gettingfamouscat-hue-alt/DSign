@@ -17,12 +17,15 @@ struct StudioIdentities: View {
     @State private var busy = false
     @State private var error = ""
     @State private var addingPaid = false
-    @State private var browsingNex = false
+    @State private var browsingNex = true
+    @State private var query = ""
+    @State private var filter = "All"
     @State private var currentEntries: [NexCatalog.Entry] = []
     @State private var fetchingEntries = false
     @State private var catalogIssue = ""
 
     static func name(_ id: String, keys: [CertificatePair]) -> String {
+        if id.hasPrefix("nex:") { return String(id.dropFirst(4)) }
         if id == "altstore" { return "My AltStore identity" }
         if id == "local" { return "Local ad hoc" }
         if id == "nex" { return "Newest Nex match" }
@@ -34,8 +37,7 @@ struct StudioIdentities: View {
         StudioPage(title: "Identities") {
             choice("My AltStore identity", Self.altInfo, "altstore")
             choice("Local ad hoc", Self.localInfo, "local")
-            choice("Newest Nex match", "Select the newest active Nex listing that matches an available signing identity.", "nex")
-                .disabled(!keys.contains(where: { !$0.revoked && ($0.expiration ?? .distantPast) > Date() }))
+            choice("Newest available Nex match", "Check Nex at signing time for the most recently issued active certificate that matches a signing identity on this device.", "nex")
             ForEach(keys, id: \.objectID) { key in
                 if let id = key.uuid {
                     choice(Self.name(id, keys: [key]), key.revoked ? "Revoked" : "Expires \(key.expiration?.formatted(date: .abbreviated, time: .omitted) ?? "—")", id)
@@ -47,16 +49,30 @@ struct StudioIdentities: View {
                     if fetchingEntries { ProgressView("Checking Nex…") }
                     else if !catalogIssue.isEmpty { Text(catalogIssue).font(.footnote) }
                     else if currentEntries.isEmpty { Text("No current certificates listed.").font(.footnote) }
-                    ForEach(currentEntries) { entry in
-                        Button {
-                            Task { await selectNex(entry) }
-                        } label: {
-                            VStack(alignment: .leading) {
-                                Text(entry.name)
-                                Text("Listed through " + entry.valid_to).font(.caption).foregroundStyle(.secondary)
-                            }.frame(maxWidth: .infinity, alignment: .leading)
-                        }
+                    if !currentEntries.isEmpty {
+                        TextField("Search certificate names", text: $query).textFieldStyle(.roundedBorder)
+                            .autocorrectionDisabled()
+                        Picker("Certificate status", selection: $filter) {
+                            ForEach(["All", "Active", "Revoked"], id: \.self) { Text($0).tag($0) }
+                        }.pickerStyle(.segmented)
+                        if filteredEntries.isEmpty { Text("No matching listings.").font(.footnote) }
                     }
+                    ForEach(filteredEntries) { entry in
+                        Button {
+                            selected = "nex:" + entry.name
+                            onSelect?()
+                        } label: {
+                            HStack {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(entry.name).font(.headline)
+                                    Text(entry.label).font(.footnote).foregroundStyle(entry.active ? StudioStyle.lime : .secondary)
+                                }
+                                Spacer()
+                                if selected == "nex:" + entry.name { Image(systemName: "checkmark.circle.fill") }
+                            }.padding(.vertical, 4)
+                        }.buttonStyle(.plain).disabled(!entry.active)
+                    }
+                    Text("Status is reported by Nex. Signing needs an authorized matching identity on this device.").font(.footnote).foregroundStyle(.secondary)
                     Button("Refresh catalog") { Task { await refreshNex() } }.disabled(fetchingEntries)
                 }.padding(.vertical, 8)
             }.task(id: browsingNex) { if browsingNex { await refreshNex() } }
@@ -121,7 +137,7 @@ struct StudioIdentities: View {
         fetchingEntries = true
         defer { fetchingEntries = false }
         do {
-            currentEntries = try await NexCatalog.currentEntries()
+            currentEntries = try await NexCatalog.listings()
             catalogIssue = ""
         } catch {
             currentEntries = []
@@ -129,18 +145,11 @@ struct StudioIdentities: View {
         }
     }
 
-    @MainActor private func selectNex(_ entry: NexCatalog.Entry) async {
-        guard !busy else { return }
-        busy = true
-        defer { busy = false }
-        do {
-            guard let id = try await NexCatalog.match(entry, profiles: NexCatalog.profiles(from: Array(keys))) else {
-                error = "This listing has no matching signing identity on this device. Choose My AltStore identity to sign with your account."
-                return
-            }
-            selected = id
-            onSelect?()
-        } catch { self.error = error.localizedDescription }
+    private var filteredEntries: [NexCatalog.Entry] {
+        currentEntries.filter { entry in
+            (query.isEmpty || entry.name.localizedCaseInsensitiveContains(query))
+                && (filter == "All" || (filter == "Active" && entry.active) || (filter == "Revoked" && entry.label == "Revoked"))
+        }
     }
 
     private func choice(_ title: String, _ detail: String, _ id: String) -> some View {

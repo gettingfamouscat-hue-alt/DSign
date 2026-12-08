@@ -27,6 +27,12 @@ jobs:
       - name: Select Xcode
         run: sudo xcode-select -s /Applications/Xcode_26.3.app
 
+      - name: Check certificate status handling
+        if: ${{ hashFiles('Tests/CatalogCheck.swift') != '' }}
+        run: |
+          swiftc Feather/Utilities/NexCatalog.swift Tests/CatalogCheck.swift -o "$RUNNER_TEMP/dsign-catalog-check"
+          "$RUNNER_TEMP/dsign-catalog-check"
+
       - name: Build
         run: make iphoneos
 

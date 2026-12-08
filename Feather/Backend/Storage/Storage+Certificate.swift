@@ -111,3 +111,16 @@ extension Storage {
 		return (try? context.fetch(fetchRequest)) ?? []
 	}
 }
+
+extension NexCatalog {
+    @MainActor
+    static func profiles(from certificates: [CertificatePair]) -> [Data: String] {
+        var profiles = [Data: String]()
+        for cert in certificates where !cert.revoked && (cert.expiration ?? .distantPast) > Date() {
+            guard let uuid = cert.uuid, let url = Storage.shared.getFile(.provision, from: cert),
+                  let data = try? Data(contentsOf: url) else { continue }
+            profiles[data] = uuid
+        }
+        return profiles
+    }
+}

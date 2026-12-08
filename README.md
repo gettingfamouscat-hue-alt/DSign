@@ -23,6 +23,6 @@ Windows users with their own GitHub fork can push these changes and run **Action
 4. In **Discover → Manage sources**, add featured repositories or paste one AltStore-compatible JSON URL per line. Discover combines the apps from those feeds.
 5. In Library, tap **Sign**, choose an identity and optionally enable **Try Liquid Glass**. Export signed copies from the Signed menu or install a certificate-backed copy.
 
-The Nex selector reads public certificate metadata and matches public profiles to authorized identities on this device. Installing any particular app depends on device and profile eligibility.
+Under **Identities → Nex certificate catalog**, search by organization and switch between All, Active and Revoked. Active entries appear newest first. Tap a name to save your preference without importing a file. At signing time DSign checks its status again and matches its public profile to an authorized identity on this device. If the Nex API is unavailable, DSign reads the status table published by Nex on GitHub. Installing any particular app depends on device and profile eligibility.
 
 DSign's app target uses its own SwiftUI interface, icon and launch mark. Feather supplies the IPA processing, signing, installation and storage backend. The existing store and bundle identifier are retained for upgrades.

@@ -186,7 +186,23 @@ private struct StudioSign: View {
         var options = Options.defaultOptions
         options.experiment_supportLiquidGlass = glass
         var uuid = selection
-        if selection == "nex" {
+        if selection.hasPrefix("nex:") {
+            do {
+                let name = String(selection.dropFirst(4))
+                let entries = try await NexCatalog.listings()
+                guard let entry = entries.first(where: { $0.name == name && $0.active }) else {
+                    error = name + " is no longer listed as active. Choose another identity."
+                    busy = false
+                    return
+                }
+                guard let id = try await NexCatalog.match(entry, profiles: NexCatalog.profiles(from: Array(keys))) else {
+                    error = "No authorized signing key matches " + name + " on this device. My AltStore identity can sign using your account."
+                    busy = false
+                    return
+                }
+                uuid = id
+            } catch { self.error = error.localizedDescription; busy = false; return }
+        } else if selection == "nex" {
             do {
                 guard let match = try await NexCatalog.newestMatch(NexCatalog.profiles(from: Array(keys))) else {
                     error = "No available identity matches a current Nex profile."
