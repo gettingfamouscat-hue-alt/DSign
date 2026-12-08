@@ -33,6 +33,66 @@
 			membershipExceptions = (
 				Resources/ellekit.deb,
 				Resources/Info.plist,
+				"Views/Common/FRAppIconView.swift",
+				"Views/Common/FRExpirationPillView.swift",
+				"Views/Common/FRIconCellView.swift",
+				"Views/Download/DownloadHeaderView.swift",
+				"Views/Library/Info/LibraryInfoView.swift",
+				"Views/Library/Install/InstallPreviewView.swift",
+				"Views/Library/Install/InstallProgressView.swift",
+				"Views/Library/LibraryCellView.swift",
+				"Views/Library/LibraryView.swift",
+				"Views/Settings/About/AboutView.swift",
+				"Views/Settings/App Icon/AppIconView.swift",
+				"Views/Settings/Appearance/AppearanceTintColorView.swift",
+				"Views/Settings/Appearance/AppearanceView.swift",
+				"Views/Settings/Archive & Compression/ArchiveView.swift",
+				"Views/Settings/Certificates/CertificatesAddView.swift",
+				"Views/Settings/Certificates/CertificatesCellView.swift",
+				"Views/Settings/Certificates/CertificatesView.swift",
+				"Views/Settings/Certificates/Info/CertificatesInfoEntitlementCellView.swift",
+				"Views/Settings/Certificates/Info/CertificatesInfoEntitlementView.swift",
+				"Views/Settings/Certificates/Info/CertificatesInfoView.swift",
+				"Views/Settings/Installation/InstallationView.swift",
+				"Views/Settings/Installation/Server & SSL/ServerView.swift",
+				"Views/Settings/Installation/Tunnel & Pairing/TunnelHeaderCellView.swift",
+				"Views/Settings/Installation/Tunnel & Pairing/TunnelView.swift",
+				"Views/Settings/Reset/ResetView.swift",
+				"Views/Settings/SettingsDonationCellView.swift",
+				"Views/Settings/SettingsView.swift",
+				"Views/Settings/Signing Options/ConfigurationView.swift",
+				"Views/Settings/Signing Options/Dictionaries/ConfigurationDictAddView.swift",
+				"Views/Settings/Signing Options/Dictionaries/ConfigurationDictView.swift",
+				"Views/Signing/Shared/SigningAlternativeIconView.swift",
+				"Views/Signing/Shared/SigningDylibView.swift",
+				"Views/Signing/Shared/SigningFrameworksView.swift",
+				"Views/Signing/Shared/SigningOptionsView.swift",
+				"Views/Signing/Shared/SigningToggleCellView.swift",
+				"Views/Signing/SigningEntitlementsView.swift",
+				"Views/Signing/SigningPropertiesView.swift",
+				"Views/Signing/SigningTweaksView.swift",
+				"Views/Signing/SigningView.swift",
+				"Views/Sources/Apps/Detail/AppVersionInfo.swift",
+				"Views/Sources/Apps/Detail/ExpandableText.swift",
+				"Views/Sources/Apps/Detail/FlexibleHeader.swift",
+				"Views/Sources/Apps/Detail/ScreenshotPreviewView.swift",
+				"Views/Sources/Apps/Detail/SourceAppsDetailView.swift",
+				"Views/Sources/Apps/Detail/VersionHistoryView.swift",
+				"Views/Sources/Apps/DownloadButtonView.swift",
+				"Views/Sources/Apps/News/SourceNewsCardInfoView.swift",
+				"Views/Sources/Apps/News/SourceNewsCardView.swift",
+				"Views/Sources/Apps/News/SourceNewsView.swift",
+				"Views/Sources/Apps/SourceAppsCellView.swift",
+				"Views/Sources/Apps/SourceAppsView.swift",
+				"Views/Sources/Apps/UIKit/SourceAppsTableRepresentableView.swift",
+				"Views/Sources/SourcesAddView.swift",
+				"Views/Sources/SourcesCellView.swift",
+				"Views/Sources/SourcesView.swift",
+				"Views/TabView/Bars/ExtendedTabbarView.swift",
+				"Views/TabView/Bars/TabbarView.swift",
+				"Views/TabView/TabEnum.swift",
+				"Views/TabView/VariedTabbarView.swift",
+				Resources/AppIcon.icon,
 			);
 			target = 3379C1B82DA869A1004372DA /* Feather */;
 		};
@@ -348,7 +408,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 570920BD2F98A4F0008C4A83 /* Feather.xcconfig */;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = DSignIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "";
 				CLANG_CXX_LANGUAGE_STANDARD = "compiler-default";
 				CLANG_ENABLE_MODULES = YES;
@@ -412,7 +472,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 570920BD2F98A4F0008C4A83 /* Feather.xcconfig */;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = DSignIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "";
 				CLANG_CXX_LANGUAGE_STANDARD = "compiler-default";
 				CLANG_ENABLE_MODULES = YES;

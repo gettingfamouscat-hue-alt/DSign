@@ -51,6 +51,21 @@ enum FR {
 		certificate: CertificatePair?,
 		completion: @escaping (Error?) -> Void
 	) {
+		signCopy(app, using: options, icon: icon, certificate: certificate) { result in
+			switch result {
+			case .success: completion(nil)
+			case .failure(let error): completion(error)
+			}
+		}
+	}
+
+	static func signCopy(
+		_ app: AppInfoPresentable,
+		using options: Options,
+		icon: UIImage?,
+		certificate: CertificatePair?,
+		completion: @escaping (Result<String, Error>) -> Void
+	) {
 		Task.detached {
 			let handler = SigningHandler(app: app, options: options)
 			handler.appCertificate = certificate
@@ -61,12 +76,12 @@ enum FR {
 				try await handler.modify()
 				try? await handler.clean()
 				await MainActor.run {
-					completion(nil)
+					completion(.success(handler.outputID))
 				}
 			} catch {
 				try? await handler.clean()
 				await MainActor.run {
-					completion(error)
+					completion(.failure(error))
 				}
 			}
 		}
@@ -132,31 +147,7 @@ enum FR {
 		HeartbeatManager.shared.start(true)
 	}
 	
-	static func downloadSSLCertificates(
-		from urlString: String,
-		completion: @escaping (Bool) -> Void
-	) {
-		let generator = UINotificationFeedbackGenerator()
-		generator.prepare()
-		
-		NBFetchService().fetch(from: urlString) { (result: Result<ServerView.ServerPackModel, Error>) in
-			switch result {
-			case .success(let pack):
-				do {
-					try FileManager.forceWrite(content: pack.key, to: "server.pem")
-					try FileManager.forceWrite(content: pack.cert, to: "server.crt")
-					try FileManager.forceWrite(content: pack.info.domains.commonName, to: "commonName.txt")
-					generator.notificationOccurred(.success)
-					completion(true)
-				} catch {
-					completion(false)
-				}
-			case .failure(_):
-				completion(false)
-			}
-		}
-	}
-	
+
 	static func handleSource(
 		_ urlString: String,
 		competion: @escaping () -> Void

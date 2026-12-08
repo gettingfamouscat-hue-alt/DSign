@@ -17,6 +17,7 @@ import IDeviceSwift
 // MARK: - Class
 class ServerInstaller: Identifiable, ObservableObject {
 	let id = UUID()
+	let loopbackOnly: Bool
 	let port = Int.random(in: 4000...8000)
 	private var _needsShutdown = false
 	
@@ -25,7 +26,8 @@ class ServerInstaller: Identifiable, ObservableObject {
 	@ObservedObject var viewModel: InstallerStatusViewModel
 	private var _server: Application?
 
-	init(app: AppInfoPresentable, viewModel: InstallerStatusViewModel) throws {
+	init(app: AppInfoPresentable, viewModel: InstallerStatusViewModel, loopbackOnly: Bool = false) throws {
+		self.loopbackOnly = loopbackOnly
 		self.app = app
 		self.viewModel = viewModel
 		try _setup()
@@ -39,7 +41,7 @@ class ServerInstaller: Identifiable, ObservableObject {
 	}
 	
 	private func _setup() throws {
-		self._server = try? setupApp(port: port)
+		self._server = try setupApp(port: port)
 	}
 		
 	private func _configureRoutes() throws {

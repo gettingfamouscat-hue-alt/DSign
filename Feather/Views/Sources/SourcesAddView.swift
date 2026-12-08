@@ -38,7 +38,7 @@ struct SourcesAddView: View {
 	}
 	
 	@State var recommendedSourcesData: [(url: URL, data: ASRepository)] = []
-	let recommendedSources: [URL] = [
+	static let featuredURLs: [URL] = [
 		"https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/all-apps.json",
 		"https://quarksources.github.io/quantumsource.json",
 		"https://raw.githubusercontent.com/claration/Feather/refs/heads/main/app-repo.json",
@@ -156,7 +156,7 @@ struct SourcesAddView: View {
 	}
 	
 	private func _fetchRecommendedRepositories() async {
-		let fetched = await _concurrentFetchRepositories(from: recommendedSources)
+		let fetched = await _concurrentFetchRepositories(from: Self.featuredURLs)
 		await MainActor.run {
 			recommendedSourcesData = fetched
 			_refreshFilteredRecommendedSourcesData()
@@ -201,7 +201,7 @@ struct SourcesAddView: View {
 		}
 	}
 
-	private static func sourceURL(_ line: String) -> URL? {
+	static func sourceURL(_ line: String) -> URL? {
 		guard var parts = URLComponents(string: line),
 		      ["https", "http"].contains(parts.scheme?.lowercased() ?? ""),
 		      let host = parts.host, !host.isEmpty else { return nil }
