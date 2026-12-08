@@ -12,7 +12,7 @@ enum NexCatalog {
 		return profiles
 	}
 
-	private struct Entry: Decodable {
+	struct Entry: Decodable, Identifiable {
 		let id: Int
 		let name: String
 		let valid_from: String
@@ -30,7 +30,7 @@ enum NexCatalog {
 		return data
 	}
 
-	static func newestMatch(_ profiles: [Data: String]) async throws -> (uuid: String, name: String)? {
+	static func currentEntries() async throws -> [Entry] {
 		let data = try await fetch("list/signed")
 		let entries = try JSONDecoder().decode([Entry].self, from: data)
 		let format = DateFormatter()
@@ -43,9 +43,19 @@ enum NexCatalog {
 			      let expires = format.date(from: entry.valid_to), expires > now else { return nil }
 			return (entry, issued)
 		}.sorted { $0.1 > $1.1 }
-		for (entry, _) in current {
-			let profile = try await fetch("download/\(entry.id)/cert.mobileprovision")
-			if let uuid = profiles[profile] { return (uuid, entry.name) }
+		return current.map { $0.0 }
+	}
+
+	static func match(_ entry: Entry, profiles: [Data: String]) async throws -> String? {
+		guard !profiles.isEmpty else { return nil }
+		let profile = try await fetch("download/\(entry.id)/cert.mobileprovision")
+		return profiles[profile]
+	}
+
+	static func newestMatch(_ profiles: [Data: String]) async throws -> (uuid: String, name: String)? {
+		guard !profiles.isEmpty else { return nil }
+		for entry in try await currentEntries() {
+			if let uuid = try await match(entry, profiles: profiles) { return (uuid, entry.name) }
 		}
 		return nil
 	}

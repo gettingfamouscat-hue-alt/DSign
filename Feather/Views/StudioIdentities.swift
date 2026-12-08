@@ -17,6 +17,10 @@ struct StudioIdentities: View {
     @State private var busy = false
     @State private var error = ""
     @State private var addingPaid = false
+    @State private var browsingNex = false
+    @State private var currentEntries: [NexCatalog.Entry] = []
+    @State private var fetchingEntries = false
+    @State private var catalogIssue = ""
 
     static func name(_ id: String, keys: [CertificatePair]) -> String {
         if id == "altstore" { return "My AltStore identity" }
@@ -38,6 +42,24 @@ struct StudioIdentities: View {
                         .disabled(key.revoked || (key.expiration ?? .distantPast) <= Date())
                 }
             }
+            DisclosureGroup("Nex certificate catalog", isExpanded: $browsingNex) {
+                VStack(alignment: .leading, spacing: 13) {
+                    if fetchingEntries { ProgressView("Checking Nex…") }
+                    else if !catalogIssue.isEmpty { Text(catalogIssue).font(.footnote) }
+                    else if currentEntries.isEmpty { Text("No current certificates listed.").font(.footnote) }
+                    ForEach(currentEntries) { entry in
+                        Button {
+                            Task { await selectNex(entry) }
+                        } label: {
+                            VStack(alignment: .leading) {
+                                Text(entry.name)
+                                Text("Listed through " + entry.valid_to).font(.caption).foregroundStyle(.secondary)
+                            }.frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                    }
+                    Button("Refresh catalog") { Task { await refreshNex() } }.disabled(fetchingEntries)
+                }.padding(.vertical, 8)
+            }.task(id: browsingNex) { if browsingNex { await refreshNex() } }
             Text("Certificate folder").font(.title2.bold())
             Text("Connect a folder once, then choose a certificate by name. Keep each .p12 and its matching .mobileprovision together in a subfolder.").font(.subheadline).foregroundStyle(.secondary)
             Button { pickingFolder = true } label: { Label(directory?.lastPathComponent ?? "Connect folder", systemImage: "folder.badge.plus") }
@@ -93,6 +115,32 @@ struct StudioIdentities: View {
             }
         }
         .studioError($error)
+    }
+
+    @MainActor private func refreshNex() async {
+        fetchingEntries = true
+        defer { fetchingEntries = false }
+        do {
+            currentEntries = try await NexCatalog.currentEntries()
+            catalogIssue = ""
+        } catch {
+            currentEntries = []
+            catalogIssue = "Nex is unavailable. " + error.localizedDescription
+        }
+    }
+
+    @MainActor private func selectNex(_ entry: NexCatalog.Entry) async {
+        guard !busy else { return }
+        busy = true
+        defer { busy = false }
+        do {
+            guard let id = try await NexCatalog.match(entry, profiles: NexCatalog.profiles(from: Array(keys))) else {
+                error = "This listing has no matching signing identity on this device. Choose My AltStore identity to sign with your account."
+                return
+            }
+            selected = id
+            onSelect?()
+        } catch { self.error = error.localizedDescription }
     }
 
     private func choice(_ title: String, _ detail: String, _ id: String) -> some View {

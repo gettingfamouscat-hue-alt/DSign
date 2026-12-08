@@ -93,6 +93,19 @@
 				"Views/TabView/TabEnum.swift",
 				"Views/TabView/VariedTabbarView.swift",
 				Resources/AppIcon.icon,
+				Resources/Assets.xcassets,
+				"Resources/Icons/Main/Donor@2x.png",
+				"Resources/Icons/Main/Donor@3x.png",
+				"Resources/Icons/Main/V0@2x.png",
+				"Resources/Icons/Main/V0@3x.png",
+				"Resources/Icons/Main/V1@2x.png",
+				"Resources/Icons/Main/V1@3x.png",
+				"Resources/Icons/Main/V1Mac@2x.png",
+				"Resources/Icons/Main/V1Mac@3x.png",
+				"Resources/Icons/Main/V2Mac@2x.png",
+				"Resources/Icons/Main/V2Mac@3x.png",
+				"Resources/Icons/Wing/Wing@2x.png",
+				"Resources/Icons/Wing/Wing@3x.png",
 			);
 			target = 3379C1B82DA869A1004372DA /* Feather */;
 		};

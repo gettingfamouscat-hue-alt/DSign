@@ -47,6 +47,8 @@ private struct StudioLibrary: View {
     @State private var pending = 0
     @State private var signing: AnyApp?
     @State private var delivering: AnyApp?
+    @State private var deliveryMode = StudioDelivery.Mode.export
+    @State private var deleting: AnyApp?
     @State private var alert = ""
     @ObservedObject private var downloads = DownloadManager.shared
 
@@ -75,9 +77,10 @@ private struct StudioLibrary: View {
                 ForEach(signed, id: \.objectID) { row in
                     item(row) {
                         Menu {
-                            Button("Export IPA") { delivering = AnyApp(base: row, archive: true) }
+                            Button("Export IPA") { deliveryMode = .export; delivering = AnyApp(base: row) }
+                            Button("Sign with AltStore") { deliveryMode = .altstore; delivering = AnyApp(base: row) }
                             if row.certificate != nil {
-                                Button("Install") { delivering = AnyApp(base: row) }
+                                Button("Install") { deliveryMode = .install; delivering = AnyApp(base: row) }
                             }
                         } label: { Image(systemName: "ellipsis.circle").font(.title2) }
                     }
@@ -106,8 +109,12 @@ private struct StudioLibrary: View {
         }
         .sheet(item: $signing) { item in StudioSign(app: item.base) { showSigned = true } }
         .sheet(item: $delivering) { item in
-            StudioDelivery(app: item.base, mode: item.archive ? .export : .install)
+            StudioDelivery(app: item.base, mode: deliveryMode)
         }
+        .alert("Delete this copy?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), presenting: deleting) { item in
+            Button("Delete", role: .destructive) { Storage.shared.deleteApp(for: item.base) }
+            Button("Cancel", role: .cancel) {}
+        } message: { item in Text(item.base.name ?? "App") }
         .studioError($alert)
     }
 
@@ -122,6 +129,7 @@ private struct StudioLibrary: View {
             Spacer()
             action()
         }.padding(14).background(StudioStyle.panel, in: RoundedRectangle(cornerRadius: 16))
+        .contextMenu { Button("Delete copy", role: .destructive) { deleting = AnyApp(base: app) } }
     }
 }
 

@@ -17,10 +17,12 @@ Windows users with their own GitHub fork can push these changes and run **Action
 
 ## Use
 
-1. In **Settings → Certificates → +**, import your authorized personal or paid signing identity (`.p12`), its password, and the corresponding `.mobileprovision` file.
-2. Open **Library → Import from Files** and choose an IPA. Imported originals and signed copies have separate sections. Open the imported app's actions to sign it.
-3. Choose a certificate manually, or enable **Use newest matching Nex certificate** to query Nex before signing. DSign orders currently listed, in-date entries by issue date and checks their public provisioning profiles against your imported profiles. It uses the first exact match. A failed lookup or missing match stops the operation. The matching request sends no local profile, private key, or password to Nex.
-4. In **Sources → +**, enter one AltStore-compatible JSON feed per line and save. GitHub file links and raw feed links are supported. **All Apps** combines the feeds. If any fail, successful imports are kept and the editor retains the failed links for retry.
-5. In **Settings → Signing Options → Experiments**, enable **Enable Liquid Glass** to try it on future signatures. For one app, use **Properties → Experiments** on its signing screen. The result depends on the app's frameworks, custom controls, and iOS version. Keep the original IPA so you can sign another copy with the option off.
+1. Open **Library → Import IPA** and choose your files. Originals and signed copies are kept separately.
+2. In **Identities**, choose **My AltStore identity** to sign with the account already configured in AltStore Classic. This path requires AltServer and starts the install in AltStore. **Local ad hoc** creates an exportable signature. Standard iOS installation requires re-signing that export with an Apple identity.
+3. For personal or paid signing, connect a folder under **Identities**. Place one .p12 and its matching .mobileprovision in each subfolder. DSign lists the folders by name and checks the selected key, profile and profile expiry. Available identities persist for later selection. A separate file picker also accepts individual pairs.
+4. In **Discover → Manage sources**, add featured repositories or paste one AltStore-compatible JSON URL per line. Discover combines the apps from those feeds.
+5. In Library, tap **Sign**, choose an identity and optionally enable **Try Liquid Glass**. Export signed copies from the Signed menu or install a certificate-backed copy.
 
-The Nex integration uses its [documented certificate catalog](https://sideloading.net/api/). A catalog status does not guarantee Apple will accept a particular installation.
+The Nex selector reads public certificate metadata and matches public profiles to authorized identities on this device. Installing any particular app depends on device and profile eligibility.
+
+DSign's app target uses its own SwiftUI interface, icon and launch mark. Feather supplies the IPA processing, signing, installation and storage backend. The existing store and bundle identifier are retained for upgrades.
