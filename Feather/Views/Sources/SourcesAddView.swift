@@ -27,6 +27,9 @@ struct SourcesAddView: View {
 				return !Storage.shared.sourceExists(id)
 			}
 			.sorted { lhs, rhs in
+				if lhs.data.apps.count != rhs.data.apps.count {
+					return lhs.data.apps.count > rhs.data.apps.count
+				}
 				let lhsName = lhs.data.name ?? ""
 				let rhsName = rhs.data.name ?? ""
 				return lhsName.localizedCaseInsensitiveCompare(rhsName) == .orderedAscending
@@ -36,6 +39,8 @@ struct SourcesAddView: View {
 	
 	@State var recommendedSourcesData: [(url: URL, data: ASRepository)] = []
 	let recommendedSources: [URL] = [
+		"https://raw.githubusercontent.com/bebound/AltGallery/refs/heads/master/all-apps.json",
+		"https://quarksources.github.io/quantumsource.json",
 		"https://raw.githubusercontent.com/claration/Feather/refs/heads/main/app-repo.json",
 		"https://raw.githubusercontent.com/Aidoku/Aidoku/altstore/apps.json",
 		"https://github.com/chachillie/Flycast-iOS/raw/main/flycast-ios.json",
@@ -108,7 +113,7 @@ struct SourcesAddView: View {
 							HStack(spacing: 2) {
 								FRIconCellView(
 									title: source.name ?? .localized("Unknown"),
-									subtitle: url.absoluteString,
+									subtitle: "\(source.apps.count) apps · \(url.host ?? url.absoluteString)",
 									iconUrl: source.currentIconURL
 								)
 								Button {
