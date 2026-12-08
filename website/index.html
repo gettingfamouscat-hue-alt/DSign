@@ -10,12 +10,24 @@
 <main id="top">
 <section class="hero"><div class="copy"><span class="platform">IPA SIGNER FOR iOS</span><h1>Your apps.<br>Your signature.</h1>
 <p>Import an IPA, choose your certificate, and sign on your iPhone. Keep your originals and signed copies together in one library.</p>
-<a class="primary" href="altstore-classic://install?url=https%3A%2F%2Fdsign-one.vercel.app%2FDSign.ipa">Install with AltStore Classic</a>
-<p>Requires AltStore Classic on your iPhone and a connection to AltServer.</p>
+<a class="primary" href="#install">Install DSign</a>
+<p>Choose your installation method below.</p>
 <div class="meta"><a href="https://faq.altstore.io/altstore-classic">Set up AltStore Classic</a> · <a href="/DSign.ipa" download="DSign.ipa">Download IPA</a></div></div>
 <div class="art"><div class="phone" aria-label="Interactive example library"><div class="island"></div><div class="status">9:41 <span>▮▮▮</span></div><div class="phone-body"><div class="mini-brand"><img src="dsign.png" width="20" height="20" alt="">DSign</div><h2>Library</h2><div class="import-tile">Import IPA <span>＋</span></div><div class="tabs" role="group" aria-label="Example library filters"><button aria-pressed="true" data-pane="signed">Signed</button><button aria-pressed="false" data-pane="imported">Originals</button></div>
 <div class="apps" id="signed"><div class="app"><b class="icon a">◒</b><div><strong>Orbit</strong><small>Signed · 1.2.0</small></div></div><div class="app"><b class="icon b">≋</b><div><strong>Tide</strong><small>Signed · 2.0.1</small></div></div></div>
 <div class="apps" id="imported" hidden><div class="app"><b class="icon c">✳</b><div><strong>Bloom</strong><small>Imported · 1.0.0</small></div></div></div></div><div class="homebar"></div></div><span class="caption">Interactive library preview</span></div></section>
+<section id="install" class="installation">
+<div class="intro"><span class="platform">INSTALLATION</span><h2>Get DSign on your iPhone.</h2><p>DSign needs an installer to sign the app for your device.</p></div>
+<div class="steps">
+<details open><summary>I have AltStore Classic installed</summary>
+<p>Use AltStore Classic 2.2 or later. Connect to AltServer or your configured Remote AltServer, then open DSign in AltStore.</p>
+<a class="primary" href="altstore-classic://install?url=https%3A%2F%2Fdsign-one.vercel.app%2FDSign.ipa">Open in AltStore Classic</a>
+<p>If Safari says the address is invalid, update AltStore Classic or download the IPA below. In AltStore, open My Apps, tap + and select DSign.ipa from Files.</p></details>
+<details><summary>I need to set up an installer</summary>
+<p>Install AltStore Classic first, then return to this page.</p>
+<p><a href="https://faq.altstore.io/altstore-classic/how-to-install-altstore-windows">Set up with Windows</a> · <a href="https://faq.altstore.io/altstore-classic/how-to-install-altstore-macos">Set up with a Mac</a></p></details>
+<details><summary>I use another IPA signer</summary><p>Download the IPA, then open it in your signer and use your signing identity to install DSign.</p><a class="primary" href="/DSign.ipa" download="DSign.ipa">Download DSign.ipa</a></details>
+</div></section>
 <section id="guide"><div class="intro"><span class="platform">QUICK START</span><h2>From IPA to signed app.</h2><p>Once DSign is installed, these steps take you through your first signature.</p></div>
 <div class="steps"><details open><summary>Choose a signing identity</summary><p>In Identities, choose My AltStore identity to sign through AltStore Classic without importing files. Local ad hoc prepares an IPA for export. For a personal or paid certificate, connect your certificate folder and select an identity by name. Open the Nex catalog to search organizations and see active or revoked listings. Using a Nex listing requires a matching signing key.</p></details>
 <details><summary>Build your library</summary><p>In Library, tap Import IPA to pick a file. Discover combines your feeds into one searchable catalog. Use Manage sources to add featured repositories or paste several links at once.</p></details>
