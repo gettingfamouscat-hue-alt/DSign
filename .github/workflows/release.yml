@@ -5,18 +5,27 @@ on:
     tags:
       - v*
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing release tag to build and publish
+        type: string
+        required: true
 
 permissions:
   contents: write
 
 jobs:
   build:
-    runs-on: macos-26
+    runs-on: macos-15
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.release_tag && format('refs/tags/{0}', inputs.release_tag) || github.ref }}
           submodules: 'true'
+
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_26.3.app
 
       - name: Build
         run: make iphoneos
@@ -28,22 +37,14 @@ jobs:
           path: packages/DSign.ipa
           if-no-files-found: error
 
-      - name: Get Version
-        id: get_version
-        run: |
-          VERSION=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" _build/Payload/*.app/Info.plist)
-          echo "VERSION=${VERSION}" >> $GITHUB_ENV
-
-      - name: Create Release
-        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v3.0.2
-        with:
-          name: DSign v${{ env.VERSION }}
-          tag_name: v${{ env.VERSION }}
-          files: |
-            packages/DSign.ipa
-          generate_release_notes: true
-          fail_on_unmatched_files: true
-          draft: false
+      - name: Verify and publish IPA
         env:
-          GITHUB_TOKEN: ${{ env.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
+        run: |
+          unzip -tq packages/DSign.ipa
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' _build/Payload/Feather.app/Info.plist)" = app.dsign.ios
+          if ! gh release view "$RELEASE_TAG" >/dev/null; then
+            gh release create "$RELEASE_TAG" --verify-tag --generate-notes
+          fi
+          gh release upload "$RELEASE_TAG" packages/DSign.ipa --clobber
