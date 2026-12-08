@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ecf2ed"><meta name="description" content="DSign is an on-device IPA signer and app library for iOS. Browse releases, import apps and manage signing certificates.">
+<title>DSign · IPA signer for iOS</title>
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header><a class="brand" href="#top"><span class="mark" aria-hidden="true">D</span>DSign</a><nav aria-label="Main navigation"><a href="#guide">Quick start</a><a href="https://github.com/gettingfamouscat-hue-alt/DSign">GitHub</a></nav></header>
+<main id="top">
+<section class="hero"><div class="copy"><span class="platform">IPA SIGNER FOR iOS</span><h1>Your apps.<br>Your signature.</h1>
+<p>Import an IPA, choose your certificate, and sign on your iPhone. Keep your originals and signed copies together in one library.</p>
+<a class="primary" href="https://github.com/gettingfamouscat-hue-alt/DSign/releases">View GitHub releases</a><div class="meta">iOS 16+ <span>·</span> Open source</div></div>
+<div class="art"><div class="phone" aria-label="Interactive example library"><div class="island"></div><div class="status">9:41 <span>▮▮▮</span></div><div class="phone-body"><small>DSIGN</small><h2>Library</h2><div class="tabs" role="group" aria-label="Example library filters"><button aria-pressed="true" data-pane="signed">Signed</button><button aria-pressed="false" data-pane="imported">Imported</button></div>
+<div class="apps" id="signed"><div class="app"><b class="icon a">◒</b><div><strong>Orbit</strong><small>Signed · 1.2.0</small></div></div><div class="app"><b class="icon b">≋</b><div><strong>Tide</strong><small>Signed · 2.0.1</small></div></div></div>
+<div class="apps" id="imported" hidden><div class="app"><b class="icon c">✳</b><div><strong>Bloom</strong><small>Imported · 1.0.0</small></div></div></div></div><div class="homebar"></div></div><span class="caption">Interactive library preview</span></div></section>
+<section id="guide"><div class="intro"><span class="platform">QUICK START</span><h2>From IPA to signed app.</h2><p>Once DSign is installed, these steps take you through your first signature.</p></div>
+<div class="steps"><details open><summary>Add a signing certificate</summary><p>In Settings → Certificates, tap + and import your .p12, its password and the matching provisioning profile. Personal and paid identities are supported.</p></details>
+<details><summary>Import an app or a feed</summary><p>Use Library → Import from Files for an IPA. To browse a catalog, paste one AltStore JSON feed per line in Sources, then open All Apps.</p></details>
+<details><summary>Sign your copy</summary><p>Open an imported app, choose your identity and tap Start Signing. Nex matching can select the newest listed identity that matches an imported profile.</p></details>
+<details><summary>Try Liquid Glass</summary><p>Enable Liquid Glass under Signing Options → Experiments before signing. The result depends on the app’s controls and your iOS version.</p></details></div></section></main>
+<footer><strong>DSign</strong><span>Built on <a href="https://github.com/claration/Feather">Feather</a> · <a href="https://github.com/gettingfamouscat-hue-alt/DSign/blob/main/LICENSE">GPL-3.0</a></span></footer>
+<script src="preview.js"></script></body></html>
