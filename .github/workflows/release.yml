@@ -6,23 +6,27 @@ on:
       - v*
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: macos-26
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: 'true'
 
-      - name: Prepare dependencies (Xcode)
-        run: |
-          sudo xcode-select -s /Applications/Xcode_26.3.0.app
-
       - name: Build
-        run: | 
-          agvtool new-version -all $(git rev-parse HEAD)
-          make
+        run: make iphoneos
+
+      - name: Upload DSign IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: DSign-iOS
+          path: packages/DSign.ipa
+          if-no-files-found: error
 
       - name: Get Version
         id: get_version
@@ -34,12 +38,12 @@ jobs:
         if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v3.0.2
         with:
-          name: Feather v${{ env.VERSION }}
+          name: DSign v${{ env.VERSION }}
           tag_name: v${{ env.VERSION }}
           files: |
-            packages/*
+            packages/DSign.ipa
           generate_release_notes: true
           fail_on_unmatched_files: true
-          draft: true
+          draft: false
         env:
           GITHUB_TOKEN: ${{ env.GITHUB_TOKEN }}

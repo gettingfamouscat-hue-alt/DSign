@@ -13,6 +13,9 @@ struct CertificatesView: View {
 	@AppStorage("feather.selectedCert") private var _storedSelectedCert: Int = 0
 	
 	@State private var _isAddingPresenting = false
+	@State private var checkingNex = false
+	@State private var nexResult = ""
+	@State private var showNexResult = false
 	@State private var _isRenamingPresenting = false
 	@State private var _isSelectedInfoPresenting: CertificatePair?
 	@State private var _certToRename: CertificatePair?
@@ -61,6 +64,12 @@ struct CertificatesView: View {
 			}
 		}
 		.toolbar {
+			ToolbarItem(placement: .topBarLeading) {
+				Button(checkingNex ? "Checking…" : "Match Nex") {
+					Task { await matchNex() }
+				}
+				.disabled(checkingNex)
+			}
 			if _bindingSelectedCert == nil {
 				NBToolbarButton(
 					systemImage: "plus",
@@ -73,6 +82,11 @@ struct CertificatesView: View {
 		}
 		.sheet(item: $_isSelectedInfoPresenting) { cert in
 			CertificatesInfoView(cert: cert)
+		}
+		.alert("Nex certificates", isPresented: $showNexResult) {
+			Button("OK") {}
+		} message: {
+			Text(nexResult)
 		}
 		.sheet(isPresented: $_isAddingPresenting) {
 			CertificatesAddView()
@@ -91,6 +105,29 @@ struct CertificatesView: View {
 
 // MARK: - View extension
 extension CertificatesView {
+	@MainActor
+	private func matchNex() async {
+		guard !checkingNex else { return }
+		checkingNex = true
+		defer { checkingNex = false; showNexResult = true }
+		let profiles = NexCatalog.profiles(from: Array(_certificates))
+		guard !profiles.isEmpty else {
+			nexResult = "Import your certificate and matching provisioning profile first."
+			return
+		}
+		do {
+			if let match = try await NexCatalog.newestMatch(profiles),
+			   let index = _certificates.firstIndex(where: { $0.uuid == match.uuid && !$0.revoked }) {
+				_selectedCertBinding.wrappedValue = index
+				nexResult = "Selected " + match.name + ". Nex lists this identity as signed. Device eligibility still depends on the profile."
+			} else {
+				nexResult = "No current Nex listing matches your imported profiles. You can select a personal or paid certificate manually."
+			}
+		} catch {
+			nexResult = "Could not check Nex. " + error.localizedDescription
+		}
+	}
+
 	@ViewBuilder
 	private func _cellButton(for cert: CertificatePair, at index: Int) -> some View {
 		let cornerRadius = {

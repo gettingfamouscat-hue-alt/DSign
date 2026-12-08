@@ -55,26 +55,28 @@ struct SourcesAddView: View {
 	
 	@State private var _isImporting = false
 	@State private var _sourceURL = ""
+	@State private var importMessage = ""
 	
 	// MARK: Body
 	var body: some View {
 		NBNavigationView(.localized("Add Source"), displayMode: .inline) {
 			Form {
-				NBSection(.localized("Source URL")) {
-					TextField(.localized("Enter Source URL"), text: $_sourceURL)
+				NBSection("Source links") {
+					TextEditor(text: $_sourceURL)
+						.frame(minHeight: 88)
+						.accessibilityLabel("Source links, one per line")
+						.autocorrectionDisabled()
 						.keyboardType(.URL)
 						.textInputAutocapitalization(.never)
 				} footer: {
-					Text(.localized("The only supported repositories are AltStore repositories."))
+					Text("Paste one AltStore JSON feed per line. GitHub file links and raw links both work.")
+					if !importMessage.isEmpty { Text(importMessage).foregroundStyle(.secondary) }
 					Text(verbatim: "[\(String.localized("Learn more about how to setup a repository..."))](https://faq.altstore.io/developers/make-a-source)")
 				}
 				
 				Section {
 					Button(.localized("Import"), systemImage: "square.and.arrow.down") {
-						_isImporting = true
-						_fetchImportedRepositories(UIPasteboard.general.string) {
-							dismiss()
-						}
+						importSources(UIPasteboard.general.string ?? "")
 					}
 					
 					Button(.localized("Export"), systemImage: "doc.on.doc") {
@@ -133,9 +135,7 @@ struct SourcesAddView: View {
 						placement: .confirmationAction,
 						isDisabled: _sourceURL.isEmpty
 					) {
-						FR.handleSource(_sourceURL) {
-							dismiss()
-						}
+						importSources(_sourceURL)
 					}
 				} else {
 					ToolbarItem(placement: .confirmationAction) {
@@ -158,58 +158,80 @@ struct SourcesAddView: View {
 		}
 	}
 	
-	private func _fetchImportedRepositories(
-		_ code: String?,
-		competion: @escaping () -> Void
-	) {
-		guard let code else { return }
-		
-		let handler = ASDeobfuscator(with: code)
-		let repoUrls = handler.decode().compactMap { URL(string: $0) }
-		guard !repoUrls.isEmpty else { return }
-		
+	@MainActor
+	private func importSources(_ input: String) {
+		guard !_isImporting else { return }
+		let lines = ASDeobfuscator.decode(with: input)
+		guard !lines.isEmpty else {
+			importMessage = "Enter at least one source link."
+			return
+		}
+		_isImporting = true
+		importMessage = ""
 		Task {
-			let fetched = await _concurrentFetchRepositories(from: repoUrls)
-			
-			let dict = Dictionary(fetched, uniquingKeysWith: { first, _ in first })
-
-			await MainActor.run {
-				Storage.shared.addSources(repos: dict) { _ in
-					competion()
+			var failed: [String] = []
+			var seen = Set<URL>()
+			for line in lines {
+				guard let url = Self.sourceURL(line) else {
+					failed.append(line)
+					continue
 				}
+				guard seen.insert(url).inserted else { continue }
+				do {
+					let repo = try await fetchRepository(url)
+					Storage.shared.addSource(url, repository: repo) { error in
+						if error != nil { failed.append(line) }
+					}
+				} catch {
+					failed.append(line)
+				}
+			}
+			_isImporting = false
+			if failed.isEmpty {
+				dismiss()
+			} else {
+				_sourceURL = failed.joined(separator: "\n")
+				importMessage = "Could not import the links still listed. Check that each opens an AltStore JSON feed, then retry."
 			}
 		}
 	}
-	
-	private func _concurrentFetchRepositories(
-		from urls: [URL]
-	) async -> [(url: URL, data: ASRepository)] {
-		var results: [(url: URL, data: ASRepository)] = []
-		
-		let dataService = _dataService
-		
-		await withTaskGroup(of: Void.self) { group in
+
+	private static func sourceURL(_ line: String) -> URL? {
+		guard var parts = URLComponents(string: line),
+		      ["https", "http"].contains(parts.scheme?.lowercased() ?? ""),
+		      let host = parts.host, !host.isEmpty else { return nil }
+		var path = parts.percentEncodedPath.split(separator: "/")
+		if host.lowercased() == "github.com", path.count >= 5, path[2] == "blob" {
+			path.remove(at: 2)
+			parts.host = "raw.githubusercontent.com"
+			parts.percentEncodedPath = "/" + path.joined(separator: "/")
+			parts.query = nil
+			parts.fragment = nil
+		}
+		return parts.url
+	}
+
+	private func fetchRepository(_ url: URL) async throws -> ASRepository {
+		try await withCheckedThrowingContinuation { continuation in
+			_dataService.fetch(from: url) { (result: RepositoryDataHandler) in
+				continuation.resume(with: result)
+			}
+		}
+	}
+
+	private func _concurrentFetchRepositories(from urls: [URL]) async -> [(url: URL, data: ASRepository)] {
+		await withTaskGroup(of: (URL, ASRepository)?.self) { group in
 			for url in urls {
 				group.addTask {
-					await withCheckedContinuation { continuation in
-						dataService.fetch<ASRepository>(from: url) { (result: RepositoryDataHandler) in
-							switch result {
-							case .success(let repo):
-								Task { @MainActor in
-									results.append((url: url, data: repo))
-								}
-							case .failure(let error):
-								Logger.misc.error("Failed to fetch \(url): \(error.localizedDescription)")
-							}
-							continuation.resume()
-						}
-					}
+					guard let repo = try? await fetchRepository(url) else { return nil }
+					return (url, repo)
 				}
 			}
-			await group.waitForAll()
+			var results: [(URL, ASRepository)] = []
+			for await result in group {
+				if let result { results.append(result) }
+			}
+			return results
 		}
-		
-		return results
 	}
-
 }

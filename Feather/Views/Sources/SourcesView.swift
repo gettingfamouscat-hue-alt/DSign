@@ -44,7 +44,7 @@ struct SourcesView: View {
 							HStack(spacing: 18) {
 								Image("Repositories").appIconStyle()
 								NBTitleWithSubtitleView(
-									title: .localized("All Repositories"),
+									title: "All Apps",
 									subtitle: .localized("See all apps from your sources")
 								)
 							}

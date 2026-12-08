@@ -1,13 +1,12 @@
 NAME := Feather
 SCHEME := Feather
-PLATFORMS := iphoneos maccatalyst
 
 TMP := $(TMPDIR)/$(NAME)
 CERT_JSON_URL := https://backloop.dev/pack.json
 
-.PHONY: all clean deps $(PLATFORMS)
+.PHONY: all clean deps iphoneos
 
-all: $(PLATFORMS)
+all: iphoneos
 
 clean:
 	rm -rf $(TMP)
@@ -24,19 +23,14 @@ deps:
 	jq -r '.info.domains.commonName' cert.json > deps/commonName.txt
 
 
-$(PLATFORMS): deps
+iphoneos: deps
 	rm -rf _build
 
-	@if [ "$@" = "iphoneos" ]; then \
-		DEST="generic/platform=iOS"; \
-	else \
-		DEST="generic/platform=macOS,variant=Mac Catalyst"; \
-	fi; \
 	xcodebuild \
 		-project Feather.xcodeproj \
 		-scheme $(SCHEME) \
 		-configuration Release \
-		-destination "$$DEST" \
+		-destination "generic/platform=iOS" \
 		-derivedDataPath $(TMP)/$@ \
 		-skipPackagePluginValidation \
 		CODE_SIGNING_ALLOWED=NO \
@@ -44,18 +38,9 @@ $(PLATFORMS): deps
 
 	mkdir -p _build/Payload
 	cp -R _build/Applications/*.app _build/Payload/Feather.app
+	cp deps/* _build/Payload/Feather.app/
 	chmod -R 0755 _build/Payload/Feather.app
-	@if [ "$@" = "iphoneos" ]; then \
-		codesign --force --sign - --timestamp=none _build/Payload/Feather.app; \
-	else \
-		codesign --force --sign - --timestamp=none --entitlements "Feather/Supporting Files/Feather-Catalyst.entitlements" _build/Payload/Feather.app; \
-	fi;
-	cp deps/* _build/Payload/Feather.app/ || true
+	codesign --force --sign - --timestamp=none _build/Payload/Feather.app
 
 	mkdir -p packages
-
-	@if [ "$@" = "iphoneos" ]; then \
-		ditto -c -k --sequesterRsrc --keepParent _build/Payload "packages/Feather.ipa"; \
-	else \
-		ditto -c -k --sequesterRsrc --keepParent _build/Payload/Feather.app "packages/Feather_Catalyst.zip"; \
-	fi
+	ditto -c -k --sequesterRsrc --keepParent _build/Payload "packages/DSign.ipa"

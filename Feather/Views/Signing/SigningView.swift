@@ -19,6 +19,8 @@ struct SigningView: View {
 	@State private var _isAltPickerPresenting = false
 	@State private var _isFilePickerPresenting = false
 	@State private var _isImagePickerPresenting = false
+	@AppStorage("dsign.matchNexWhenSigning") private var matchNexWhenSigning = false
+	@State private var checkingCatalog = false
 	@State private var _isSigning = false
 	@State private var _selectedPhoto: PhotosPickerItem? = nil
 	@State var appIcon: UIImage?
@@ -65,12 +67,13 @@ struct SigningView: View {
 						.rotationEffect(.degrees(180))
 						.overlay {
 							Button {
-								_start()
+								Task { await prepareSignature() }
 							} label: {
-								NBSheetButton(title: .localized("Start Signing"), style: .prominent)
+								NBSheetButton(title: checkingCatalog ? "Checking Nex..." : .localized("Start Signing"), style: .prominent)
 									.padding()
 							}
 							.buttonStyle(.plain)
+							.disabled(checkingCatalog || _isSigning)
 							.offset(y: UIDevice.current.userInterfaceIdiom == .pad ? -20 : -40)
 						}
 				}
@@ -192,6 +195,7 @@ extension SigningView {
 	@ViewBuilder
 	private func _cert() -> some View {
 		NBSection(.localized("Signing")) {
+			Toggle("Use newest matching Nex certificate", isOn: $matchNexWhenSigning)
 			if let cert = _selectedCert() {
 				NavigationLink {
 					CertificatesView(selectedCert: $_temporaryCertificate)
@@ -263,6 +267,28 @@ extension SigningView {
 
 // MARK: - Extension: View (import)
 extension SigningView {
+	@MainActor
+	private func prepareSignature() async {
+		guard !checkingCatalog && !_isSigning else { return }
+		if matchNexWhenSigning && _temporaryOptions.signingOption == .default {
+			checkingCatalog = true
+			defer { checkingCatalog = false }
+			do {
+				let profiles = NexCatalog.profiles(from: Array(certificates))
+				guard !profiles.isEmpty, let match = try await NexCatalog.newestMatch(profiles),
+				      let index = certificates.firstIndex(where: { $0.uuid == match.uuid && !$0.revoked }) else {
+					UIAlertController.showAlertWithOk(title: "No matching certificate", message: "Import a matching identity, or turn off Nex matching to use your own certificate.")
+					return
+				}
+				_temporaryCertificate = index
+			} catch {
+				UIAlertController.showAlertWithOk(title: "Could not check Nex", message: error.localizedDescription)
+				return
+			}
+		}
+		_start()
+	}
+
 	private func _start() {
 		guard
 			_selectedCert() != nil || _temporaryOptions.signingOption != .default
